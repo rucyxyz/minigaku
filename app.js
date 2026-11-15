@@ -793,8 +793,18 @@ window.renderRecordPage = () => {
 
     <h2 style="margin-top:48px;">タイマー</h2>
     <div style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:32px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
-      <div style="font-size:56px; font-weight:700; font-variant-numeric:tabular-nums; margin-bottom:32px; letter-spacing:0.05em;" id="timer-display">00:00</div>
-      <div style="display:flex; gap:16px; justify-content:center;">
+      <div style="font-size:56px; font-weight:700; font-variant-numeric:tabular-nums; margin-bottom:16px; letter-spacing:0.05em;" id="timer-display">00:00</div>
+      <div style="margin-bottom:24px;">
+        <select id="timer-subject" style="padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:14px;">
+          <option value="算数">算数 / 数学</option>
+          <option value="国語">国語</option>
+          <option value="理科">理科</option>
+          <option value="社会">社会</option>
+          <option value="英語">英語</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
         <button class="btn btn-primary" id="timer-toggle">開始</button>
         <button class="btn" id="timer-reset">リセット</button>
         <button class="btn" id="timer-save">記録</button>
@@ -837,7 +847,8 @@ window.renderRecordPage = () => {
   document.getElementById("timer-save").onclick = () => {
     const min=Math.round(timerSeconds/60);
     if(min>0){
-      addSession("タイマー学習",min);
+      const subj = document.getElementById("timer-subject").value;
+      addSession(subj, min);
       timerSeconds=0; updateDisplay(); toggleBtn.textContent="開始";
       timerRunning=false; clearInterval(timerInterval);
       window.renderRecordPage();
