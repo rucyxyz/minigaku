@@ -549,11 +549,20 @@ window.renderQuizPage = (unitTitle, subject, stage, grade) => {
       const header = document.getElementById("memo-header");
       const grabber = document.getElementById("memo-grabber");
       
-      const initialLeft = (window.innerWidth - 700) / 2;
-      const initialTop = (window.innerHeight - 500) / 2;
-      modal.style.left = initialLeft + 'px';
-      modal.style.top = initialTop + 'px';
-      modal.style.transform = 'none';
+      const isMobile = window.innerWidth <= 768;
+      if (isMobile) {
+        modal.style.left = '2.5vw';
+        modal.style.top = '15vh';
+        modal.style.width = '95vw';
+        modal.style.height = '70vh';
+        modal.style.transform = 'none';
+      } else {
+        const initialLeft = (window.innerWidth - 700) / 2;
+        const initialTop = (window.innerHeight - 500) / 2;
+        modal.style.left = initialLeft + 'px';
+        modal.style.top = initialTop + 'px';
+        modal.style.transform = 'none';
+      }
 
       let isMoving = false, moveStartX, moveStartY, moveStartLeft, moveStartTop;
       let isResizing = false, resizeStartY, resizeStartTop, resizeStartHeight;
@@ -993,7 +1002,8 @@ function router() {
   const parts = hash.split('/');
   const route = parts[1] || 'home';
 
-  document.getElementById("sidebar").classList.remove("open");
+  const sidebar = document.getElementById("sidebar");
+  if (sidebar) sidebar.classList.remove("open");
   window.scrollTo(0,0);
 
   if (route === 'home') {
@@ -1026,19 +1036,23 @@ window.addEventListener('load', () => {
   }
 });
 
-document.querySelector(".brand").addEventListener("click", () => {
-  window.navigateTo("home");
-});
+const brandLogo = document.querySelector(".brand");
+if (brandLogo) {
+  brandLogo.addEventListener("click", (e) => {
+    e.stopPropagation();
+    window.navigateTo("home");
+  });
+}
 
 document.addEventListener("click", (e) => {
   const sidebar = document.getElementById("sidebar");
   const menuBtn = document.getElementById("menu-btn");
-  
-  if (sidebar.classList.contains("open") && 
-      !sidebar.contains(e.target) && 
-      !menuBtn.contains(e.target)) {
-    sidebar.classList.remove("open");
-  }
+  if (!sidebar || !menuBtn) return;
+  if (!sidebar.classList.contains("open")) return;
+  if (sidebar.contains(e.target)) return;
+  if (menuBtn.contains(e.target)) return;
+  if (e.target.closest('.modal-overlay')) return;
+  sidebar.classList.remove("open");
 });
 
 renderAuthButtons();
