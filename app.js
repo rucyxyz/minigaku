@@ -1026,5 +1026,20 @@ window.addEventListener('load', () => {
   }
 });
 
+document.querySelector(".brand").addEventListener("click", () => {
+  window.navigateTo("home");
+});
+
+document.addEventListener("click", (e) => {
+  const sidebar = document.getElementById("sidebar");
+  const menuBtn = document.getElementById("menu-btn");
+  
+  if (sidebar.classList.contains("open") && 
+      !sidebar.contains(e.target) && 
+      !menuBtn.contains(e.target)) {
+    sidebar.classList.remove("open");
+  }
+});
+
 renderAuthButtons();
 renderSidebarFooter();
