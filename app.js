@@ -140,16 +140,10 @@ function renderSidebarFooter() {
 document.getElementById("menu-btn").onclick = () => document.getElementById("sidebar").classList.toggle("open");
 
 window.navigateTo = (pageId) => {
-  document.getElementById("sidebar").classList.remove("open");
-  window.scrollTo(0,0);
-  if (pageId === "home") {
-    renderNav("home"); pageTitle.textContent = "ホーム"; window.renderHomePage();
-  } else if (pageId === "learn") {
-    renderNav("learn"); pageTitle.textContent = "学習"; window.renderLearnIndex();
-  } else if (pageId === "record") {
-    renderNav("record"); pageTitle.textContent = "記録"; window.renderRecordPage();
-  } else if (pageId === "profile") {
-    renderNav(""); pageTitle.textContent = "プロフィール"; window.renderProfilePage();
+  if (window.location.hash !== '#/' + pageId) {
+    window.location.hash = '#/' + pageId;
+  } else {
+    window.dispatchEvent(new Event('hashchange'));
   }
 };
 
@@ -311,6 +305,12 @@ window.renderLearnIndex = () => {
 };
 
 window.renderSubjectPage = (stage, subject) => {
+  const targetHash = `#/subject/${encodeURIComponent(stage)}/${encodeURIComponent(subject)}`;
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
+    return;
+  }
+
   pageTitle.textContent = subject;
   const subjectData = CURRICULUM[stage][subject];
   const grades = Object.keys(subjectData);
@@ -366,8 +366,13 @@ window.drawUnits = (stage, subject, grade) => {
     `;
   }).join("");
 };
-
 window.renderQuizPage = (unitTitle, subject, stage, grade) => {
+  const targetHash = `#/quiz/${encodeURIComponent(stage || '')}/${encodeURIComponent(subject || '')}/${encodeURIComponent(grade || '')}/${encodeURIComponent(unitTitle)}`;
+  if (window.location.hash !== targetHash) {
+    window.location.hash = targetHash;
+    return;
+  }
+
   pageTitle.textContent = unitTitle;
   const questions = generateQuestions(unitTitle, subject);
   
@@ -855,7 +860,6 @@ window.renderRecordPage = () => {
     } else { alert("1分以上計測してください。"); }
   };
 };
-
 window.renderProfilePage = () => {
   const user = getCurrentUser();
   if (!user) {
@@ -984,6 +988,43 @@ window.closeModal = () => {
   if (overlay) overlay.classList.remove("open");
 };
 
+function router() {
+  const hash = window.location.hash || '#/home';
+  const parts = hash.split('/');
+  const route = parts[1] || 'home';
+
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo(0,0);
+
+  if (route === 'home') {
+    renderNav("home"); pageTitle.textContent = "ホーム"; window.renderHomePage();
+  } else if (route === 'learn') {
+    renderNav("learn"); pageTitle.textContent = "学習"; window.renderLearnIndex();
+  } else if (route === 'record') {
+    renderNav("record"); pageTitle.textContent = "記録"; window.renderRecordPage();
+  } else if (route === 'profile') {
+    renderNav(""); pageTitle.textContent = "プロフィール"; window.renderProfilePage();
+  } else if (route === 'subject') {
+    const stage = decodeURIComponent(parts[2] || '');
+    const subject = decodeURIComponent(parts[3] || '');
+    window.renderSubjectPage(stage, subject);
+  } else if (route === 'quiz') {
+    const stage = decodeURIComponent(parts[2] || '');
+    const subject = decodeURIComponent(parts[3] || '');
+    const grade = decodeURIComponent(parts[4] || '');
+    const unitTitle = decodeURIComponent(parts[5] || '');
+    window.renderQuizPage(unitTitle, subject, stage, grade);
+  }
+}
+
+window.addEventListener('hashchange', router);
+window.addEventListener('load', () => {
+  if (!window.location.hash) {
+    window.location.hash = '#/home';
+  } else {
+    router();
+  }
+});
+
 renderAuthButtons();
 renderSidebarFooter();
-window.navigateTo("home");
